@@ -1,0 +1,504 @@
+<form version="1.1" theme="dark">
+  <label>NetOps Operations Dashboard</label>
+  <description>Network Operations Monitoring - Palo Alto, SolarWinds, Meraki</description>
+  <!-- Base Search - Field Normalization -->
+  <search id="base_netops">
+    <query>
+(index=paloalto sourcetype="pan:threat" OR "pan:system") OR (index=solarwinds sourcetype=_json) OR (index=network sourcetype=meraki:securityappliances)
+| eval hostname=coalesce(dvc, dvc_name, deviceName, 'fields.host', host)
+| search hostname=$hostname$
+| eval site=case(
+    sourcetype="_json" AND isnotnull('fields.b_code'), 'fields.b_code',
+    match(hostname, "^[A-Z]{2}-[A-Z]+-[Bb]?([0-9]{4,5}[A-Za-z]?)-"), replace(hostname, "^[A-Z]{2}-[A-Z]+-[Bb]?([0-9]{4,5}[A-Za-z]?)-.*", "\1"),
+    match(hostname, "(?i)^p[a-z]{2}([0-9]{4})"), replace(hostname, "(?i)^p[a-z]{2}([0-9]{4}).*", "\1"),
+    match(hostname, "[Bb]?([0-9]{4,5}[A-Za-z]?)"), replace(hostname, "^.*?[Bb]?([0-9]{4,5}[A-Za-z]?).*$", "\1"),
+    1==1, "unavailable"
+  )
+| eval severity=case(
+    sourcetype IN ("pan:threat", "pan:system"), severity,
+    sourcetype="_json" AND match('fields.priority', "(?i)critical"), "critical",
+    sourcetype="_json" AND match('fields.priority', "(?i)serious|high"), "high",
+    sourcetype="_json" AND match('fields.priority', "(?i)warning"), "warning",
+    sourcetype="_json", "low",
+    sourcetype="meraki:securityappliances" AND (match(category, "(?i)security") OR match(meraki_event_type, "(?i)cf_block")), "high",
+    sourcetype="meraki:securityappliances" AND match(category, "(?i)vpn"), "warning",
+    1==1, "low"
+  )
+| eval vendor=case(
+    sourcetype IN ("pan:threat", "pan:system"), "Palo Alto",
+    sourcetype="_json", "SolarWinds",
+    sourcetype="meraki:securityappliances", "Cisco Meraki",
+    1==1, "Unknown"
+  )
+| eval alert_type=coalesce(signature, event_id, meraki_event_type, 'fields.alert_name', "Unknown")
+| eval alert_category=case(
+    sourcetype="pan:threat", "Security",
+    sourcetype="pan:system", "System",
+    sourcetype="_json" AND match(alert_type, "(?i)interface|port|link"), "Interface",
+    sourcetype="_json" AND match(alert_type, "(?i)route|routing"), "Routing",
+    sourcetype="_json" AND match(alert_type, "(?i)memory|cpu|utilization"), "Performance",
+    sourcetype="_json" AND match(alert_type, "(?i)fault|hardware"), "Hardware",
+    sourcetype="meraki:securityappliances" AND match(category, "(?i)security|filtering"), "Security",
+    sourcetype="meraki:securityappliances" AND match(category, "(?i)vpn"), "Routing",
+    sourcetype="meraki:securityappliances" AND match(category, "(?i)dhcp"), "Layer2",
+    1==1, "System"
+  )
+| eval device_type=case(
+    sourcetype IN ("pan:threat", "pan:system"), "Firewall",
+    sourcetype="meraki:securityappliances", "Security Appliance",
+    sourcetype="_json" AND match(hostname, "(?i)fg|forti"), "Firewall",
+    1==1, "Network Device"
+  )
+| eval location_state=if(match(hostname, "^[A-Z]{2}-"), upper(substr(hostname, 1, 2)), null())
+| eval location_code=if(match(hostname, "^[A-Z]{2}-[A-Z]+-"), replace(hostname, "^[A-Z]{2}-([A-Z]+)-.*", "\1"), null())
+| eval location=if(isnotnull(location_state) AND isnotnull(location_code), location_state."-".location_code, hostname)
+| eval location_type=case(
+    match(hostname, "^[A-Z]{2}-(LDC|SDC|PDC)-"), "Datacenter",
+    match(hostname, "^LDC"), "Datacenter",
+    match(hostname, "(?i)^(vmx-|azr|az[0-9]|dc[0-9])"), "Cloud",
+    match(hostname, "^[A-Z]{2}-"), "Pharmacy",
+    1==1, "Unknown"
+  )
+| eval status="firing"
+| eval description=coalesce(description, 'fields.description', threat_name, alert_type)
+| search alert_category=$alert_category_filter$ vendor=$vendor_filter$ severity=$severity_filter$ location_type=$location_type_filter$ site=$site_filter$
+    </query>
+    <earliest>$time_token.earliest$</earliest>
+    <latest>$time_token.latest$</latest>
+  </search>
+  <!-- Row 1: Key Metrics -->
+  <!-- Row 2: Event Timeline -->
+  <!-- Row 3: Breakdown Charts -->
+  <!-- Row 4: Current Events Table -->
+  <!-- Row 5: Device Details (appears when row clicked) -->
+  <!-- Row 6: Top Devices by Event Count -->
+  <fieldset submitButton="true" autoRun="false">
+    <input type="time" token="time_token">
+      <label>Time Range</label>
+      <default>
+        <earliest>0</earliest>
+        <latest></latest>
+      </default>
+    </input>
+    <input type="dropdown" token="alert_category_filter" searchWhenChanged="true">
+      <label>Alert Category</label>
+      <choice value="*">All Categories</choice>
+      <choice value="Security">Security</choice>
+      <choice value="System">System</choice>
+      <choice value="Interface">Interface</choice>
+      <choice value="Hardware">Hardware</choice>
+      <choice value="Performance">Performance</choice>
+      <choice value="Routing">Routing</choice>
+      <choice value="Layer2">Layer 2</choice>
+      <default>*</default>
+      <prefix>"</prefix>
+      <suffix>"</suffix>
+    </input>
+    <input type="dropdown" token="vendor_filter" searchWhenChanged="true">
+      <label>Vendor</label>
+      <choice value="*">All Vendors</choice>
+      <choice value="Palo Alto">Palo Alto</choice>
+      <choice value="SolarWinds">SolarWinds</choice>
+      <choice value="Cisco Meraki">Cisco Meraki</choice>
+      <default>*</default>
+      <prefix>"</prefix>
+      <suffix>"</suffix>
+    </input>
+    <input type="dropdown" token="severity_filter" searchWhenChanged="true">
+      <label>Severity</label>
+      <choice value="*">All Severities</choice>
+      <choice value="critical">Critical</choice>
+      <choice value="high">High</choice>
+      <choice value="warning">Warning</choice>
+      <choice value="low">Low</choice>
+      <default>*</default>
+      <prefix>"</prefix>
+      <suffix>"</suffix>
+    </input>
+    <input type="dropdown" token="location_type_filter" searchWhenChanged="true">
+      <label>Location Type</label>
+      <choice value="*">All Locations</choice>
+      <choice value="Datacenter">Datacenter</choice>
+      <choice value="Pharmacy">Pharmacy</choice>
+      <choice value="Cloud">Cloud</choice>
+      <default>*</default>
+      <prefix>"</prefix>
+      <suffix>"</suffix>
+    </input>
+    <input type="multiselect" token="site_filter" searchWhenChanged="false">
+      <label>Site</label>
+      <choice value="*">All Sites</choice>
+      <default>*</default>
+      <delimiter> OR </delimiter>
+      <fieldForLabel>site</fieldForLabel>
+      <fieldForValue>site</fieldForValue>
+      <search>
+        <query>(index=paloalto sourcetype="pan:threat" OR "pan:system") OR (index=solarwinds sourcetype=_json) OR (index=network sourcetype=meraki:securityappliances)
+| eval hostname=coalesce(dvc, dvc_name, deviceName, 'fields.host', host)
+| eval site=case(
+    sourcetype="_json" AND isnotnull('fields.b_code'), 'fields.b_code',
+    match(hostname, "^[A-Z]{2}-[A-Z]+-[Bb]?([0-9]{4,5}[A-Za-z]?)-"), replace(hostname, "^[A-Z]{2}-[A-Z]+-[Bb]?([0-9]{4,5}[A-Za-z]?)-.*", "\1"),
+    match(hostname, "(?i)^p[a-z]{2}([0-9]{4})"), replace(hostname, "(?i)^p[a-z]{2}([0-9]{4}).*", "\1"),
+    match(hostname, "[Bb]?([0-9]{4,5}[A-Za-z]?)"), replace(hostname, "^.*?[Bb]?([0-9]{4,5}[A-Za-z]?).*$", "\1"),
+    1==1, "unavailable"
+  )
+| stats count by site 
+| where site!=""
+| sort -count</query>
+        <earliest>0</earliest>
+        <latest></latest>
+      </search>
+      <valuePrefix>"</valuePrefix>
+      <valueSuffix>"</valueSuffix>
+    </input>
+    <input type="multiselect" token="hostname" searchWhenChanged="false">
+      <label>Host</label>
+      <choice value="*">All</choice>
+      <valuePrefix>"</valuePrefix>
+      <valueSuffix>"</valueSuffix>
+      <delimiter> OR </delimiter>
+      <fieldForLabel>hostname</fieldForLabel>
+      <fieldForValue>hostname</fieldForValue>
+      <search>
+        <query>(index=paloalto sourcetype="pan:threat" OR "pan:system") OR (index=solarwinds sourcetype=_json) OR (index=network sourcetype=meraki:securityappliances)
+| eval hostname=coalesce(dvc, dvc_name, deviceName, 'fields.host', host)
+| dedup hostname | table hostname | sort hostname</query>
+        <earliest>0</earliest>
+        <latest></latest>
+      </search>
+      <default>*</default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <single>
+        <title>Total Alerts/Events</title>
+        <search base="base_netops">
+          <query>
+| stats count as total_alerts
+| eval total_alerts=tostring(total_alerts, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,100,500]</option>
+        <option name="underLabel">Active Events</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Critical/High Severity</title>
+        <search base="base_netops">
+          <query>
+| search severity IN ("critical", "high")
+| stats count as critical_count
+| eval critical_count=tostring(critical_count, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,10,50]</option>
+        <option name="underLabel">Require Attention</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Affected Devices</title>
+        <search base="base_netops">
+          <query>
+| stats dc(hostname) as device_count
+| eval device_count=tostring(device_count, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,10,25]</option>
+        <option name="underLabel">Unique Hosts</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Data Sources</title>
+        <search base="base_netops">
+          <query>
+| stats dc(vendor) as source_count
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="underLabel">Active Vendors</option>
+        <option name="useColors">0</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Events Over Time (by Severity)</title>
+        <search base="base_netops">
+          <query>
+| timechart span=5m count by severity
+          </query>
+        </search>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.axisTitleX.text">Time</option>
+        <option name="charting.axisTitleY.text">Event Count</option>
+        <option name="charting.legend.placement">bottom</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.fieldColors">{"critical": 0xD93F3C, "high": 0xF58F39, "warning": 0xF7BC38, "low": 0x1890FF}</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <chart>
+        <title>Events by Category</title>
+        <search base="base_netops">
+          <query>
+| stats count by alert_category
+| sort -count
+          </query>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Events by Vendor</title>
+        <search base="base_netops">
+          <query>
+| stats count by vendor
+| sort -count
+          </query>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+    <panel>
+      <chart>
+        <title>Events by Location Type</title>
+        <search base="base_netops">
+          <query>
+| stats count by location_type
+| sort -count
+          </query>
+        </search>
+        <option name="charting.chart">column</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.axisTitleX.text">Location Type</option>
+        <option name="charting.axisTitleY.text">Event Count</option>
+        <option name="charting.legend.placement">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Current Events (Recent 50)</title>
+        <search base="base_netops">
+          <query>| table _time alert_type alert_category severity hostname site vendor device_type location location_type description
+| sort -_time
+| head 50
+| rename _time as "Time" alert_type as "Alert Type" alert_category as "Category" severity as "Severity" 
+  hostname as "Hostname" site as "Site" vendor as "Vendor" device_type as "Device Type" location as "Location" 
+  location_type as "Location Type" description as "Description"</query>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">row</option>
+        <option name="refresh.display">progressbar</option>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"critical": #D93F3C, "high": #F58F39, "warning": #F7BC38, "low": #1890FF}</colorPalette>
+        </format>
+        <drilldown>
+          <unset token="show_details"></unset>
+          <set token="selected_hostname">$row.Hostname$</set>
+          <set token="selected_site">$row.Site$</set>
+          <set token="selected_vendor">$row.Vendor$</set>
+          <set token="selected_location">$row.Location$</set>
+          <set token="selected_location_type">$row.Location Type$</set>
+          <set token="selected_device_type">$row.Device Type$</set>
+          <set token="show_details">true</set>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  <row depends="$show_details$">
+    <panel>
+      <html>
+        <div style="background-color: #1e1e1e; padding: 15px; border-left: 4px solid #1890ff; margin-bottom: 20px;">
+          <h2 style="color: #1890ff; margin: 0 0 10px 0;">📊 Device Details</h2>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; color: #ccc;">
+            <div>
+              <strong>Hostname:</strong> $selected_hostname$
+            </div>
+            <div>
+              <strong>Site:</strong> $selected_site$
+            </div>
+            <div>
+              <strong>Vendor:</strong> $selected_vendor$
+            </div>
+            <div>
+              <strong>Location Type:</strong> $selected_location_type$
+            </div>
+          </div>
+          <div style="margin-top: 15px; padding-top: 10px; border-top: 1px solid #444; color: #999; font-size: 12px;">
+            <strong>Current Filters Applied:</strong>
+            <span style="margin-left: 10px;">Time Range: $time_token.earliest$ to $time_token.latest$</span>
+            <span style="margin-left: 10px;">Site: $site_filter$</span>
+            <span style="margin-left: 10px;">Category: $alert_category_filter$</span>
+            <span style="margin-left: 10px;">Vendor: $vendor_filter$</span>
+            <span style="margin-left: 10px;">Severity: $severity_filter$</span>
+            <span style="margin-left: 10px;">Location Type: $location_type_filter$</span>
+          </div>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row depends="$show_details$">
+    <panel>
+      <single>
+        <title>Total Alerts</title>
+        <search base="base_netops">
+          <query>
+| search hostname="$selected_hostname$"
+| stats count as total_device_alerts
+| eval total_device_alerts=tostring(total_device_alerts, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,50,150]</option>
+        <option name="underLabel">Total Events</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Critical/High</title>
+        <search base="base_netops">
+          <query>
+| search hostname="$selected_hostname$" severity IN ("critical", "high")
+| stats count as critical_device_alerts
+| eval critical_device_alerts=tostring(critical_device_alerts, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,10,25]</option>
+        <option name="underLabel">High Priority Events</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+    <panel>
+      <single>
+        <title>Unique Alert Types</title>
+        <search base="base_netops">
+          <query>
+| search hostname="$selected_hostname$"
+| stats dc(alert_type) as unique_alerts
+| eval unique_alerts=tostring(unique_alerts, "commas")
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="colorMode">block</option>
+        <option name="rangeColors">["0x65A637","0xF7BC38","0xF58F39","0xD93F3C"]</option>
+        <option name="rangeValues">[0,5,10]</option>
+        <option name="underLabel">Alert Variety</option>
+        <option name="useColors">1</option>
+      </single>
+    </panel>
+  </row>
+  <row depends="$show_details$">
+    <panel>
+      <table>
+        <title>Recent Events for Selected Device</title>
+        <search base="base_netops">
+          <query>
+| search hostname="$selected_hostname$"
+| table _time severity alert_type alert_category description
+| sort -_time
+| head 20
+| rename _time as "Time" severity as "Severity" alert_type as "Alert Type" 
+  alert_category as "Category" description as "Description"
+          </query>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="count">10</option>
+        <format type="color" field="Severity">
+          <colorPalette type="map">{"critical": #D93F3C, "high": #F58F39, "warning": #F7BC38, "low": #1890FF}</colorPalette>
+        </format>
+      </table>
+    </panel>
+    <panel>
+      <chart>
+        <title>Event Distribution for Selected Device</title>
+        <search base="base_netops">
+          <query>
+| search hostname="$selected_hostname$"
+| stats count by alert_category
+| sort -count
+          </query>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">right</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <table>
+        <title>Top 10 Devices by Event Count</title>
+        <search base="base_netops">
+          <query>| stats count as event_count by hostname location_type site
+| sort -event_count
+| head 10
+| rename hostname as "Hostname" location_type as "Location" site as "Site" event_count as "Event Count"</query>
+        </search>
+        <option name="count">15</option>
+        <option name="drilldown">none</option>
+        <option name="refresh.display">progressbar</option>
+        <format type="color" field="Event Count">
+          <colorPalette type="minMidMax" maxColor="#D93F3C" minColor="#65A637"></colorPalette>
+          <scale type="minMidMax"></scale>
+        </format>
+      </table>
+    </panel>
+    <panel>
+      <table>
+        <title>Top 10 Noisiest Alerts</title>
+        <search base="base_netops">
+          <query>| eval normalized_description=case(
+    match(description, "\"category\":"), replace(description, "^(\"category\":\"[^\"]+\").*", "\1"),
+    match(description, "category="), replace(description, "^(category=[^,]+).*", "\1"),
+    1==1, description
+  )
+| stats count as alert_count by normalized_description
+| sort -alert_count
+| head 10
+| rename normalized_description as "Description" alert_count as "Count"</query>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">none</option>
+        <option name="refresh.display">progressbar</option>
+        <format type="color" field="Count">
+          <colorPalette type="minMidMax" maxColor="#D93F3C" minColor="#65A637"></colorPalette>
+          <scale type="minMidMax"></scale>
+        </format>
+      </table>
+    </panel>
+  </row>
+</form>

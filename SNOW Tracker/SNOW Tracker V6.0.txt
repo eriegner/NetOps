@@ -1,0 +1,386 @@
+<form version="1.1" theme="dark">
+  <label>NetOps ServiceNOW Tracker</label>
+  <description>ServiceNow Change Request and Incident tracking for NetOps teams</description>
+  <!-- Summary Statistics Row -->
+  <!-- Timechart Row -->
+  <!-- Top 20 Tables Row -->
+  <!-- Top 10 Hosts with Incidents Row -->
+  <!-- Top 10 Hosts with Changes Row -->
+  <fieldset submitButton="true">
+    <input type="time" token="time_token">
+      <label>Time Range</label>
+      <default>
+        <earliest>-24h</earliest>
+        <latest>now</latest>
+      </default>
+    </input>
+    <input type="dropdown" token="priority_filter">
+      <label>Priority</label>
+      <choice value="*">All Priorities</choice>
+      <choice value="1">1 - Critical</choice>
+      <choice value="2">2 - High</choice>
+      <choice value="3">3 - Medium</choice>
+      <choice value="4">4 - Low</choice>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="affected_ci_filter">
+      <label>Affected CI</label>
+      <choice value="*">All</choice>
+      <fieldForLabel>dv_cmdb_ci</fieldForLabel>
+      <fieldForValue>dv_cmdb_ci</fieldForValue>
+      <search>
+        <query>index=servicenow (sourcetype=snow:incident OR sourcetype=snow:change_request) dv_cmdb_ci=* 
+| stats count by dv_cmdb_ci 
+| sort -count 
+| table dv_cmdb_ci</query>
+        <earliest>-7d</earliest>
+        <latest>now</latest>
+      </search>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="incident_state_filter">
+      <label>Incident State</label>
+      <choice value="*">All States</choice>
+      <fieldForLabel>dv_state</fieldForLabel>
+      <fieldForValue>state</fieldForValue>
+      <search>
+        <query>index=servicenow sourcetype=snow:incident 
+| stats count by state dv_state 
+| table state dv_state 
+| sort state</query>
+        <earliest>-7d</earliest>
+        <latest>now</latest>
+      </search>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="change_state_filter">
+      <label>Change State</label>
+      <choice value="*">All States</choice>
+      <fieldForLabel>dv_state</fieldForLabel>
+      <fieldForValue>state</fieldForValue>
+      <search>
+        <query>index=servicenow sourcetype=snow:change_request 
+| stats count by state dv_state 
+| table state dv_state 
+| sort state</query>
+        <earliest>-7d</earliest>
+        <latest>now</latest>
+      </search>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="incident_category_filter">
+      <label>Incident Category</label>
+      <choice value="*">All Categories</choice>
+      <fieldForLabel>category</fieldForLabel>
+      <fieldForValue>category</fieldForValue>
+      <search>
+        <query>index=servicenow sourcetype=snow:incident category=* 
+| stats count by category 
+| table category 
+| sort category</query>
+        <earliest>-7d</earliest>
+        <latest>now</latest>
+      </search>
+      <default>*</default>
+    </input>
+    <input type="dropdown" token="change_category_filter">
+      <label>Change Category</label>
+      <choice value="*">All Categories</choice>
+      <fieldForLabel>category</fieldForLabel>
+      <fieldForValue>category</fieldForValue>
+      <search>
+        <query>index=servicenow sourcetype=snow:change_request category=* 
+| stats count by category 
+| table category 
+| sort category</query>
+        <earliest>-7d</earliest>
+        <latest>now</latest>
+      </search>
+      <default>*</default>
+    </input>
+  </fieldset>
+  <row>
+    <panel>
+      <title>Total Incidents</title>
+      <single>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ state=$incident_state_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| stats dc(number) as incident_count</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>1m</refresh>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Incidents</option>
+        <option name="numberPrecision">0</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Open Incidents</title>
+      <single>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ state!=7 active=true 
+| stats dc(number) as open_incidents</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>1m</refresh>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Active/Open</option>
+        <option name="numberPrecision">0</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Total Changes</title>
+      <single>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ state=$change_state_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| stats dc(number) as change_count</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>1m</refresh>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Change Requests</option>
+        <option name="numberPrecision">0</option>
+      </single>
+    </panel>
+    <panel>
+      <title>Open Changes</title>
+      <single>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ state!=3 active=true 
+| stats dc(number) as open_changes</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>1m</refresh>
+        </search>
+        <option name="drilldown">none</option>
+        <option name="underLabel">Active/Open</option>
+        <option name="numberPrecision">0</option>
+      </single>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Incidents Over Time</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ state=$incident_state_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| eval time_field=coalesce(sys_created_on, _time) 
+| eval time_epoch=strptime(time_field, "%Y-%m-%d %H:%M:%S") 
+| eval _time=if(isnull(time_epoch), _time, time_epoch) 
+| timechart span=1h count by dv_state useother=f limit=10</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.axisTitleY.text">Number of Incidents</option>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Changes Over Time</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ state=$change_state_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| eval time_field=coalesce(sys_created_on, _time) 
+| eval time_epoch=strptime(time_field, "%Y-%m-%d %H:%M:%S") 
+| eval _time=if(isnull(time_epoch), _time, time_epoch) 
+| timechart span=1h count by dv_state useother=f limit=10</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.axisTitleY.text">Number of Changes</option>
+        <option name="charting.chart">area</option>
+        <option name="charting.chart.stackMode">stacked</option>
+        <option name="charting.drilldown">none</option>
+        <option name="charting.legend.placement">bottom</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Top 20 Incidents</title>
+      <table>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ state=$incident_state_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| eval created_time=strptime(sys_created_on, "%Y-%m-%d %H:%M:%S") 
+| eval created=strftime(created_time, "%Y-%m-%d %H:%M:%S") 
+| stats latest(dv_state) as State, latest(dv_priority) as Priority, latest(category) as Category, latest(dv_cmdb_ci) as "Affected CI", latest(created) as Created by number 
+| sort -Created 
+| head 20 
+| rename number as "Incident Number"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">row</option>
+        <option name="refresh.display">progressbar</option>
+        <format type="color" field="Priority">
+          <colorPalette type="map">{"1 - Critical":#D41F1F,"2 - High":#FF9800,"3 - Medium":#CBA700,"4 - Low":#118832}</colorPalette>
+        </format>
+        <format type="color" field="State">
+          <colorPalette type="map">{"Closed":#55C169,"Open":#FF9800,"In Progress":#4FC3F7,"Resolved":#66BB6A}</colorPalette>
+        </format>
+        <drilldown>
+          <link target="_blank">https://humanaprod.service-now.com/incident.do?sysparm_query=number=$row.Incident Number$</link>
+          <set token="selected_incident">$row.Incident Number$</set>
+          <set token="show_incident_detail">true</set>
+          <unset token="show_change_detail"></unset>
+        </drilldown>
+      </table>
+    </panel>
+    <panel>
+      <title>Top 20 Changes</title>
+      <table>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ state=$change_state_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ 
+| eval created_time=strptime(sys_created_on, "%Y-%m-%d %H:%M:%S") 
+| eval created=strftime(created_time, "%Y-%m-%d %H:%M:%S") 
+| stats latest(dv_state) as State, latest(dv_priority) as Priority, latest(category) as Category, latest(dv_cmdb_ci) as "Affected CI", latest(created) as Created by number 
+| sort -Created 
+| head 20 
+| rename number as "Change Number"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="count">20</option>
+        <option name="drilldown">row</option>
+        <option name="refresh.display">progressbar</option>
+        <format type="color" field="Priority">
+          <colorPalette type="map">{"1 - Critical":#D41F1F,"2 - High":#FF9800,"3 - Medium":#CBA700,"4 - Low":#118832}</colorPalette>
+        </format>
+        <format type="color" field="State">
+          <colorPalette type="map">{"Closed":#55C169,"Open":#FF9800,"Scheduled":#4FC3F7,"Implement":#FFC107}</colorPalette>
+        </format>
+        <drilldown>
+          <set token="selected_change">$row.Change Number$</set>
+          <set token="show_change_detail">true</set>
+          <unset token="show_incident_detail"></unset>
+        </drilldown>
+      </table>
+    </panel>
+  </row>
+  
+  <!-- Hidden Panel: Incident Details -->
+  <row depends="$show_incident_detail$">
+    <panel>
+      <title>Incident Details: $selected_incident$</title>
+      <table>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident number="$selected_incident$"
+| head 1
+| transpose
+| rename column as "Field", "row 1" as "Value"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="count">100</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+      </table>
+    </panel>
+  </row>
+  
+  <!-- Hidden Panel: Change Details -->
+  <row depends="$show_change_detail$">
+    <panel>
+      <title>Change Details: $selected_change$</title>
+      <table>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request number="$selected_change$"
+| head 1
+| transpose
+| rename column as "Field", "row 1" as "Value"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+        </search>
+        <option name="count">100</option>
+        <option name="drilldown">none</option>
+        <option name="wrap">true</option>
+      </table>
+    </panel>
+  </row>
+  
+  <row>
+    <panel>
+      <title>Top 10 Incident Types</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ state=$incident_state_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ category=* 
+| stats count by category 
+| sort -count 
+| head 10 
+| rename category as "Category", count as "Count"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Top 10 Change Types</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ state=$change_state_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ category=* 
+| stats count by category 
+| sort -count 
+| head 10 
+| rename category as "Category", count as "Count"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.chart">pie</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <title>Top 10 Hosts (Affected CI) with Incidents</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:incident priority=$priority_filter$ state=$incident_state_filter$ category=$incident_category_filter$ dv_cmdb_ci=$affected_ci_filter$ dv_cmdb_ci=* 
+| stats count by dv_cmdb_ci 
+| sort -count 
+| head 10 
+| rename dv_cmdb_ci as "Affected CI", count as "Incident Count"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.axisTitleX.text">Incident Count</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+    <panel>
+      <title>Top 10 Hosts with Changes</title>
+      <chart>
+        <search>
+          <query>index=servicenow sourcetype=snow:change_request priority=$priority_filter$ state=$change_state_filter$ category=$change_category_filter$ dv_cmdb_ci=$affected_ci_filter$ dv_cmdb_ci=* 
+| stats count by dv_cmdb_ci 
+| sort -count 
+| head 10 
+| rename dv_cmdb_ci as "Affected CI", count as "Change Count"</query>
+          <earliest>$time_token.earliest$</earliest>
+          <latest>$time_token.latest$</latest>
+          <refresh>2m</refresh>
+        </search>
+        <option name="charting.chart">bar</option>
+        <option name="charting.axisTitleX.text">Change Count</option>
+        <option name="charting.drilldown">none</option>
+      </chart>
+    </panel>
+  </row>
+</form>

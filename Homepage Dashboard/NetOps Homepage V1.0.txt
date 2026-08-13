@@ -1,0 +1,234 @@
+<dashboard version="1.1">
+  <label>NetOps Homepage</label>
+  <description>Central landing page for all NetOps monitoring and operations dashboards</description>
+  <!-- Welcome Header -->
+  <!-- Splunk Section -->
+  <!-- Divider -->
+  <!-- SolarWinds Section -->
+  <!-- Divider -->
+  <!-- ThousandEyes Section -->
+  <!-- Divider -->
+  <!-- Liveaction Section -->
+  <!-- Footer -->
+  <row>
+    <panel>
+      <html>
+        <div style="text-align: center; padding: 20px; background: linear-gradient(135deg, #5EA908 0%, #0DA908 100%); color: white; border-radius: 8px; margin-bottom: 10px;">
+          <h1 style="margin: 0; font-size: 36px; font-weight: bold;">NetOps Homepage</h1>
+          <p style="margin: 10px 0 0 0; font-size: 16px; opacity: 0.9;">Your central hub for network operations monitoring and management</p>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <div style="padding: 15px; background-color: #f6f6f6; border-left: 5px solid #FF6B6B; margin-bottom: 10px;">
+          <h2 style="margin: 0 0 5px 0; color: #333; font-size: 24px;">
+            <i style="color: #FF6B6B;">■</i> Splunk
+          </h2>
+          <p style="margin: 0; color: #666; font-size: 14px;">Analytics and monitoring dashboards</p>
+        </div>
+      </html>
+    </panel>
+    <panel>
+      <html>
+        <div style="padding: 15px; background-color: #f6f6f6; border-left: 5px solid #4ECDC4; margin-bottom: 10px;">
+          <h2 style="margin: 0 0 5px 0; color: #333; font-size: 24px;">
+            <i style="color: #4ECDC4;">■</i> SolarWinds
+          </h2>
+          <p style="margin: 0; color: #666; font-size: 14px;">Network performance and infrastructure monitoring</p>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <div style="padding: 20px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://hum-insights.splunkcloud.com/en-US/app/search/netops_operations_dashboard_sullivanclone?form.time_token.earliest=-15m&amp;form.time_token.latest=now&amp;form.alert_category_filter=*&amp;form.vendor_filter=*&amp;form.severity_filter=*&amp;form.location_type_filter=*&amp;form.site_filter=*&amp;form.hostname=*" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #4CAF50; border-radius: 50%; margin-right: 10px;"/>
+                  NetOps Operations Dashboard
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Real-time network operations monitoring and alerting</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://hum-insights.splunkcloud.com/en-US/app/search/netops_dashboard__studio_clone_3" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #4CAF50; border-radius: 50%; margin-right: 10px;"/>
+                  NetOps Dashboard Studios
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Advanced studio-based dashboards and visualizations</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px;">
+                <a href="https://itsi.hum-insights.splunkcloud.com/en-US/app/itsi/itsi_event_management?dedup=true&amp;earliest=-24h&amp;latest=now&amp;owner=unassigned&amp;severity=6&amp;shareFilters=1&amp;source_app=THOUSANDEYES%2CSolarwinds&amp;status=1%2C0" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #4CAF50; border-radius: 50%; margin-right: 10px;"/>
+                  NAT Cheat Sheet
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">ITSI event management for ThousandEyes and SolarWinds</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </html>
+    </panel>
+    <panel>
+      <html>
+        <div style="padding: 20px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://vim.humana.com/apps/platform/dashboard/455" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  AEP
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Application Experience Platform dashboard</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://vim.humana.com/apps/platform/dashboard/436" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  L2Netops Monitoring
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Layer 2 network operations monitoring</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://vim.humana.com/apps/platform/dashboard/240" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  Operations Home Page
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Main operations dashboard and overview</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://vim.humana.com/apps/platform/dashboard/666" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  NOC
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Network Operations Center dashboard</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://vim.humana.com/Orion/SummaryView.aspx?netobject=&amp;ViewID=1599" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  BPO
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Business Process Outsourcing monitoring view</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px;">
+                <a href="https://vim.humana.com/Orion/SummaryView.aspx?netobject=&amp;ViewID=1599" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #2196F3; border-radius: 50%; margin-right: 10px;"/>
+                  BPO2
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Secondary BPO monitoring view</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <hr style="border: 0; height: 2px; background: linear-gradient(to right, transparent, #ccc, transparent); margin: 20px 0;"/>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <div style="padding: 15px; background-color: #f6f6f6; border-left: 5px solid #FFD93D; margin-bottom: 10px;">
+          <h2 style="margin: 0 0 5px 0; color: #333; font-size: 24px;">
+            <i style="color: #FFD93D;">■</i> ThousandEyes
+          </h2>
+          <p style="margin: 0; color: #666; font-size: 14px;">Internet and cloud network intelligence</p>
+        </div>
+      </html>
+    </panel>
+    <panel>
+      <html>
+        <div style="padding: 15px; background-color: #f6f6f6; border-left: 5px solid #A78BFA; margin-bottom: 10px;">
+          <h2 style="margin: 0 0 5px 0; color: #333; font-size: 24px;">
+            <i style="color: #A78BFA;">■</i> Liveaction
+          </h2>
+          <p style="margin: 0; color: #666; font-size: 14px;">Network visibility and analytics platform</p>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <div style="padding: 20px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://app.thousandeyes.com/dashboard?dashboardId=69eb69104e581a41c64fe2a3" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #FF9800; border-radius: 50%; margin-right: 10px;"/>
+                  Primary Dashboard
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Main ThousandEyes monitoring dashboard</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px; border-bottom: 1px solid #e0e0e0;">
+                <a href="https://app.thousandeyes.com/dashboard?dashboardId=601327ba0c10a657b5fa880c" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #FF9800; border-radius: 50%; margin-right: 10px;"/>
+                  Network Overview
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Comprehensive network health and performance overview</p>
+              </td>
+            </tr>
+            <tr>
+              <td style="padding: 15px;">
+                <a href="https://app.thousandeyes.com/dashboard?dashboardId=66e873956210c46f02fd036b" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #FF9800; border-radius: 50%; margin-right: 10px;"/>
+                  BPO Dashboard
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Business Process Outsourcing monitoring</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </html>
+    </panel>
+    <panel>
+      <html>
+        <div style="padding: 20px;">
+          <table style="width: 100%; border-collapse: collapse;">
+            <tr>
+              <td style="padding: 15px;">
+                <a href="https://liveaction.humana.com/reports/calendar" target="_blank" style="text-decoration: none; color: #0066cc; font-size: 16px; font-weight: 500;">
+                  <span style="display: inline-block; width: 8px; height: 8px; background-color: #9C27B0; border-radius: 50%; margin-right: 10px;"/>
+                  Reports Calendar
+                </a>
+                <p style="margin: 5px 0 0 18px; color: #666; font-size: 13px;">Scheduled reports and historical analytics</p>
+              </td>
+            </tr>
+          </table>
+        </div>
+      </html>
+    </panel>
+  </row>
+  <row>
+    <panel>
+      <html>
+        <hr style="border: 0; height: 2px; background: linear-gradient(to right, transparent, #ccc, transparent); margin: 20px 0;"/>
+      </html>
+    </panel>
+  </row>
+</dashboard>
